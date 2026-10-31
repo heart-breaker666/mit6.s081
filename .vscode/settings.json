@@ -1,0 +1,18 @@
+{
+    "C_Cpp.intelliSenseEngine": "default",
+    "C_Cpp.autocomplete": "default",
+    "C_Cpp.default.compilerPath": "/usr/bin/riscv64-linux-gnu-gcc",
+    "C_Cpp.default.compilerArgs": ["-ffreestanding", "-mcmodel=medany"],
+    "C_Cpp.default.cStandard": "gnu11",
+    "C_Cpp.default.includePath": [
+        "${workspaceFolder}",
+        "${workspaceFolder}/kernel",
+        "${workspaceFolder}/user"
+    ],
+    "C_Cpp.default.compileCommands": ["${workspaceFolder}/compile_commands.json"],
+    "files.associations": {"*.h": "c"},
+    "[c]": {
+        "editor.quickSuggestions": {"other": true, "comments": false, "strings": false},
+        "editor.suggestOnTriggerCharacters": true
+    }
+}

@@ -20,3 +20,8 @@ myapi.key
 xv6.out*
 .vagrant/
 submissions/
+
+# Local editor databases contain machine-specific absolute paths.
+/compile_commands.json
+/.vscode/ipch/
+/.vscode/browse.vc.db*
