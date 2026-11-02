@@ -12,10 +12,12 @@ MIT 6.S081 Operating System Engineering（2020）学习仓库，使用 xv6 的 R
 - [x] 验证 GDB 连接 QEMU，并在内核 `main()` 停住。
 - [x] 配置 VS Code C/C++ 补全、头文件查找和编译数据库生成。
 - [x] 验证评分脚本能够启动。
-- [ ] 完成 Lab util：Unix utilities。
+- [x] 完成 Lab util：Unix utilities（五个程序的功能测试全部通过）。
+- [ ] 完成 Lab syscall：System calls（当前实验）。
 - [ ] 完成后续实验并记录笔记。
 
-当前保留实验初始实现，尚未提交任何实验解答。
+`util` 分支保存 `sleep`、`pingpong`、`primes`、`find` 和 `xargs` 的实验实现。
+当前 `syscall` 分支使用官方起始代码，尚未实现 `trace` 和 `sysinfo` 系统调用。
 
 ## 项目结构
 
@@ -24,7 +26,7 @@ MIT 6.S081 Operating System Engineering（2020）学习仓库，使用 xv6 的 R
 ├── kernel/                         # xv6 内核
 ├── user/                           # xv6 用户程序
 ├── mkfs/                           # 文件系统镜像生成工具
-├── conf/lab.mk                     # 当前实验：LAB=util
+├── conf/lab.mk                     # 当前实验：LAB=syscall
 ├── .vscode/                        # VS Code 配置、扩展建议和任务
 ├── .tools/bin/python               # Python 3 兼容入口
 ├── scripts/generate_compile_commands.py
@@ -59,7 +61,7 @@ MIT 6.S081 Operating System Engineering（2020）学习仓库，使用 xv6 的 R
 首次克隆后，在仓库根目录执行：
 
 ```bash
-git switch util
+git switch syscall
 source env.sh
 python3 scripts/generate_compile_commands.py
 make qemu
@@ -123,23 +125,25 @@ make grade
 只测试某项功能：
 
 ```bash
-python3 ./grade-lab-util sleep
+python3 ./grade-lab-syscall trace
 ```
 
-当前 `sleep`、`pingpong` 等练习尚未实现，相关用例仍会失败。
-环境验证时运行了 `sleep, no arguments` 用例，失败原因为 `exec sleep failed`。
+`util` 分支于 2026-11-02 通过全部测试，得分 **100/100**，用时 4 小时。
+`syscall` 的功能尚待实现；完成后在本分支创建 `time.txt`，填写实际用时。
 运行评分前请退出此前启动的 QEMU，避免磁盘镜像或调试端口被占用。
 
 ## 分支与远程仓库
 
 - `main`：项目初始化与开发环境基线。
-- `util`：第一个实验的工作分支，起点与 `main` 一致。
+- `util`：第一个实验的实现和评分记录。
+- `syscall`：第二个实验的工作分支，从 `main` 应用官方 `upstream/util` 到
+  `upstream/syscall` 的差异建立，保留本地开发工具配置。
 - `origin`：自己的学习仓库，`https://github.com/heart-breaker666/mit6.s081.git`。
 - `upstream`：MIT 官方课程仓库，`git://g.csail.mit.edu/xv6-labs-2020`。
 
 本地额外保留 `mit-util-2020` 分支，用于核对 MIT 原始起始代码。
-本仓库导入的是 2020 版 `util` 源码快照，未复制完整的 MIT 上游历史或其他实验分支。
-网络可连接官方 Git 服务后，可通过 `git fetch upstream` 获取课程分支。
+实验基线使用 2020 版官方源码；本地已有 `upstream/syscall` 等远程跟踪分支。
+可通过 `git fetch upstream` 更新课程分支。
 全新克隆本仓库时，可以执行 `git remote add upstream git://g.csail.mit.edu/xv6-labs-2020`
 添加上游地址。
 
@@ -164,5 +168,6 @@ MIT 官方下载在准备环境时无法连接，因此从公开镜像
 - [2020 课程安排](https://pdos.csail.mit.edu/6.S081/2020/schedule.html)
 - [官方环境要求](https://pdos.csail.mit.edu/6.S081/2020/tools.html)
 - [Lab util](https://pdos.csail.mit.edu/6.S081/2020/labs/util.html)
+- [Lab syscall](https://pdos.csail.mit.edu/6.S081/2020/labs/syscall.html)
 - [2020 英文教材 rev1](https://pdos.csail.mit.edu/6.S081/2020/xv6/book-riscv-rev1.pdf)
 - [中文教材校对版](https://github.com/zhenyu-zang/xv6-riscv-book-Chinese)
