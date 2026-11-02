@@ -12,10 +12,10 @@ MIT 6.S081 Operating System Engineering（2020）学习仓库，使用 xv6 的 R
 - [x] 验证 GDB 连接 QEMU，并在内核 `main()` 停住。
 - [x] 配置 VS Code C/C++ 补全、头文件查找和编译数据库生成。
 - [x] 验证评分脚本能够启动。
-- [ ] 完成 Lab util：Unix utilities。
+- [x] 完成 Lab util：Unix utilities（五个程序的功能测试全部通过）。
 - [ ] 完成后续实验并记录笔记。
 
-当前保留实验初始实现，尚未提交任何实验解答。
+`util` 分支保存 `sleep`、`pingpong`、`primes`、`find` 和 `xargs` 的实验实现。
 
 ## 项目结构
 
@@ -126,14 +126,14 @@ make grade
 python3 ./grade-lab-util sleep
 ```
 
-当前 `sleep`、`pingpong` 等练习尚未实现，相关用例仍会失败。
-环境验证时运行了 `sleep, no arguments` 用例，失败原因为 `exec sleep failed`。
+2026-11-02 评分：全部测试通过，得分 **100/100**。
+`time.txt` 记录本次实验实际用时为 4 小时。
 运行评分前请退出此前启动的 QEMU，避免磁盘镜像或调试端口被占用。
 
 ## 分支与远程仓库
 
 - `main`：项目初始化与开发环境基线。
-- `util`：第一个实验的工作分支，起点与 `main` 一致。
+- `util`：第一个实验的实现和评分记录。
 - `origin`：自己的学习仓库，`https://github.com/heart-breaker666/mit6.s081.git`。
 - `upstream`：MIT 官方课程仓库，`git://g.csail.mit.edu/xv6-labs-2020`。
 
