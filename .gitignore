@@ -20,6 +20,8 @@ myapi.key
 xv6.out*
 .vagrant/
 submissions/
+ph
+barrier
 
 # Local editor databases contain machine-specific absolute paths.
 /compile_commands.json
