@@ -13,11 +13,11 @@ MIT 6.S081 Operating System Engineering（2020）学习仓库，使用 xv6 的 R
 - [x] 配置 VS Code C/C++ 补全、头文件查找和编译数据库生成。
 - [x] 验证评分脚本能够启动。
 - [x] 完成 Lab util：Unix utilities（五个程序的功能测试全部通过）。
-- [ ] 完成 Lab syscall：System calls（当前实验）。
+- [x] 完成 Lab syscall：System calls（全部功能测试通过）。
 - [ ] 完成后续实验并记录笔记。
 
 `util` 分支保存 `sleep`、`pingpong`、`primes`、`find` 和 `xargs` 的实验实现。
-当前 `syscall` 分支使用官方起始代码，尚未实现 `trace` 和 `sysinfo` 系统调用。
+`syscall` 分支保存 `trace` 和 `sysinfo` 系统调用的实验实现。
 
 ## 项目结构
 
@@ -129,7 +129,8 @@ python3 ./grade-lab-syscall trace
 ```
 
 `util` 分支于 2026-11-02 通过全部测试，得分 **100/100**，用时 4 小时。
-`syscall` 的功能尚待实现；完成后在本分支创建 `time.txt`，填写实际用时。
+`syscall` 分支通过全部功能测试，得分 **34/35**；缺少记录实际用时的
+`time.txt`，因此未获得用时记录的 1 分。
 运行评分前请退出此前启动的 QEMU，避免磁盘镜像或调试端口被占用。
 
 ## 分支与远程仓库
