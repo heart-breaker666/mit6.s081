@@ -14,12 +14,14 @@ MIT 6.S081 Operating System Engineering（2020）学习仓库，使用 xv6 的 R
 - [x] 验证评分脚本能够启动。
 - [x] 完成 Lab util：Unix utilities（五个程序的功能测试全部通过）。
 - [x] 完成 Lab syscall：System calls（全部功能测试通过）。
-- [ ] 完成 Lab pgtbl：Page tables（当前实验）。
+- [x] 完成 Lab pgtbl：Page tables（全部功能测试通过）。
+- [ ] 完成 Lab traps：Traps（下一实验）。
 - [ ] 完成后续实验并记录笔记。
 
 `util` 分支保存 `sleep`、`pingpong`、`primes`、`find` 和 `xargs` 的实验实现。
 `syscall` 分支保存 `trace` 和 `sysinfo` 系统调用的实验实现。
-当前 `pgtbl` 分支使用官方起始代码，尚未实现页表实验解答。
+`pgtbl` 分支保存页表打印、每进程内核页表和用户内存映射同步的实现，
+`copyin`、`copyinstr` 已接入利用硬件地址转换的新版本。
 
 ## 项目结构
 
@@ -133,7 +135,9 @@ python3 ./grade-lab-pgtbl "pte printout"
 `util` 分支于 2026-11-02 通过全部测试，得分 **100/100**，用时 4 小时。
 `syscall` 分支通过全部功能测试，得分 **34/35**；缺少记录实际用时的
 `time.txt`，因此未获得用时记录的 1 分。
-`pgtbl` 当前为官方起始代码；功能评分需完成实验后再运行。
+`pgtbl` 于 2026-11-11 完成功能验证：`pte printout`、`count copyin` 通过，
+已有完整 `usertests` 日志显示 `ALL TESTS PASSED`。
+尚未提供 `answers-pgtbl.txt` 和记录实际用时的 `time.txt`，因此不记录完整评分通过。
 运行评分前请退出此前启动的 QEMU，避免磁盘镜像或调试端口被占用。
 
 ## 分支与远程仓库
@@ -141,8 +145,8 @@ python3 ./grade-lab-pgtbl "pte printout"
 - `main`：项目初始化与开发环境基线。
 - `util`：第一个实验的实现和评分记录。
 - `syscall`：第二个实验的实现和评分记录，完成提交为 `d23ab28`。
-- `pgtbl`：第三个实验的工作分支，从 `main` 应用官方 `upstream/util` 到
-  `upstream/pgtbl`（`773d70b`）的差异建立，保留本地开发工具配置。
+- `pgtbl`：第三个实验的完成分支，保存页表实验实现；起始代码从 `main` 应用
+  官方 `upstream/util` 到 `upstream/pgtbl`（`773d70b`）的差异建立。
 - `origin`：自己的学习仓库，`https://github.com/heart-breaker666/mit6.s081.git`。
 - `upstream`：MIT 官方课程仓库，`git://g.csail.mit.edu/xv6-labs-2020`。
 
@@ -174,5 +178,7 @@ MIT 官方下载在准备环境时无法连接，因此从公开镜像
 - [官方环境要求](https://pdos.csail.mit.edu/6.S081/2020/tools.html)
 - [Lab util](https://pdos.csail.mit.edu/6.S081/2020/labs/util.html)
 - [Lab syscall](https://pdos.csail.mit.edu/6.S081/2020/labs/syscall.html)
+- [Lab pgtbl](https://pdos.csail.mit.edu/6.S081/2020/labs/pgtbl.html)
+- [Lab traps](https://pdos.csail.mit.edu/6.S081/2020/labs/traps.html)
 - [2020 英文教材 rev1](https://pdos.csail.mit.edu/6.S081/2020/xv6/book-riscv-rev1.pdf)
 - [中文教材校对版](https://github.com/zhenyu-zang/xv6-riscv-book-Chinese)
