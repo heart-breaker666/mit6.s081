@@ -1,0 +1,6 @@
+interface:
+  display_name: "xv6 实验学习路线"
+  short_description: "为 MIT 6.S081 2020 实验规划教材、源码与动手检查点"
+  default_prompt: "使用 $xv6-lab-study，帮我规划当前实验的学习路线，说明教材读哪些小节、源码怎么看，以及何时可以开始每个小题。"
+policy:
+  allow_implicit_invocation: true

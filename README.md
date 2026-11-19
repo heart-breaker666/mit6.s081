@@ -15,14 +15,14 @@ MIT 6.S081 Operating System Engineering（2020）学习仓库，使用 xv6 的 R
 - [x] 完成 Lab util：Unix utilities（五个程序的功能测试全部通过）。
 - [x] 完成 Lab syscall：System calls（全部功能测试通过）。
 - [x] 完成 Lab pgtbl：Page tables（全部功能测试通过）。
-- [ ] 完成 Lab traps：Traps（当前实验）。
+- [x] 完成 Lab traps：Traps（回溯和用户定时通知已实现）。
 - [ ] 完成后续实验并记录笔记。
 
 `util` 分支保存 `sleep`、`pingpong`、`primes`、`find` 和 `xargs` 的实验实现。
 `syscall` 分支保存 `trace` 和 `sysinfo` 系统调用的实验实现。
 `pgtbl` 分支保存页表打印、每进程内核页表和用户内存映射同步的实现，
 `copyin`、`copyinstr` 已接入利用硬件地址转换的新版本。
-当前 `traps` 分支使用官方起始代码，尚未实现回溯和用户定时通知功能。
+`traps` 分支保存内核回溯，以及 `sigalarm`、`sigreturn` 用户定时通知的实现。
 
 ## 项目结构
 
@@ -94,18 +94,64 @@ python3 scripts/generate_compile_commands.py
 该脚本读取 Makefile 的预演输出，不编译程序。生成的 `compile_commands.json`
 包含本机绝对路径，因此不提交到 Git。
 
-## 调试内核
+## 调试
 
-第一个终端，在仓库根目录执行：
+两个终端都进入本仓库根目录。第一个终端启动 QEMU（初学时用单核方便跟踪）：
 
 ```bash
-make qemu-gdb
+make CPUS=1 qemu-gdb
 ```
 
-第二个终端进入同一个目录：
+### 调试用户程序
+
+第二个终端执行：
 
 ```bash
-gdb-multiarch -nx -q -ex 'file kernel/kernel' -x .gdbinit
+make gdb PROG=bttest
+```
+
+然后在第一个终端的 xv6 Shell 中输入 `bttest`，GDB 就会停在该程序的
+`main` 入口。之后照常使用 `n`、`s`、`si`、`p`、`bt` 和 `c`。
+
+指定指令地址，或者直接停在 `write` 的 `ecall`：
+
+```bash
+make gdb PROG=bttest BREAK=0x8
+make gdb PROG=sh BREAK=write:ecall
+```
+
+每次只运行一条 `make gdb` 命令。`BREAK` 也支持 `main+8`、`sleep`
+这样的函数加偏移或函数名。函数必须属于指定的用户程序；内核函数如
+`sys_sleep` 使用下文的内核调试方式。
+
+调试器会从对应 ELF 自动查找地址，设置兼容压缩指令的 QEMU 硬件辅助断点，并等待
+目标程序成功 `exec` 后按页表匹配进程，避免误停到其他程序的相同地址。
+自动加载对应的用户符号，同时保留内核符号。
+无需手动更换 `file` 或设置压缩断点选项。
+
+断点需要在目标程序启动前设置。如果 Shell 已经启动，再设置 Shell 的断点后，
+在 xv6 中输入 `sh` 启动一个新的 Shell 即可。
+
+已经处于 GDB 中时，按 Ctrl+C 暂停，然后可以直接添加断点：
+
+```gdb
+ubreak bttest 0x8
+ubreak sh write:ecall
+info breakpoints
+continue
+```
+
+在 xv6 终端运行对应程序；用 `delete 编号` 或 `disable 编号` 管理断点。
+`help ubreak` 查看帮助。程序名使用 xv6 中的名称，如 `bttest`，不加 `user/_`。
+这一辅助命令匹配目标程序的后续 `exec`，不会自动跟踪其未经过 `exec` 的 fork 子进程。
+目标程序已经被辅助命令跟踪后，可以在暂停时继续为它添加断点。
+
+### 调试内核
+
+第二个终端执行：
+
+```bash
+make gdb
 ```
 
 常用 GDB 命令：
@@ -118,6 +164,9 @@ backtrace
 ```
 
 `.gdbinit` 由 Makefile 生成；调试端口可用 `make -s print-gdbport` 查询。
+默认使用 `gdb-multiarch`，可通过 `make gdb GDB=riscv64-linux-gnu-gdb` 更换。
+`.gdbinit` 会加载 `scripts/xv6-gdb.py`，需要带 Python 支持的 GDB。
+修改代码后，应退出旧的 GDB 和 QEMU，再重新运行两个启动命令，确保调试符号与镜像一致。
 受限运行环境需要允许 QEMU 和调试器创建并连接本地套接字。
 
 ## 评分
@@ -139,9 +188,8 @@ python3 ./grade-lab-traps "backtrace"
 `pgtbl` 于 2026-11-11 完成功能验证：`pte printout`、`count copyin` 通过，
 已有完整 `usertests` 日志显示 `ALL TESTS PASSED`。
 尚未提供 `answers-pgtbl.txt` 和记录实际用时的 `time.txt`，因此不记录完整评分通过。
-`traps` 当前为官方起始代码；功能评分需完成实验后再运行。
-已核对 74 个官方源文件及实验配置，保留 `_entry` 全局符号导出修正；
-干净的内核和文件系统构建、QEMU Shell 启动与 `echo` 验证通过，编译数据库已刷新。
+`traps` 于 2026-11-19 完成功能验证：`backtrace test`、`alarmtest` 的
+`test0`、`test1`、`test2` 均通过，完整 `usertests` 输出 `ALL TESTS PASSED`。
 运行评分前请退出此前启动的 QEMU，避免磁盘镜像或调试端口被占用。
 
 ## 分支与远程仓库
@@ -151,7 +199,7 @@ python3 ./grade-lab-traps "backtrace"
 - `syscall`：第二个实验的实现和评分记录，完成提交为 `d23ab28`。
 - `pgtbl`：第三个实验的完成分支，保存页表实验实现；起始代码从 `main` 应用
   官方 `upstream/util` 到 `upstream/pgtbl`（`773d70b`）的差异建立，完成提交为 `6c79a94`。
-- `traps`：第四个实验的工作分支，从 `main` 应用官方 `upstream/util` 到
+- `traps`：第四个实验的完成分支，保存回溯和用户定时通知实现；起始代码从 `main` 应用官方 `upstream/util` 到
   `upstream/traps`（`2455162`）的差异建立，保留本地开发工具配置、协作约定和
   `_entry` 全局符号导出修正。
 - `origin`：自己的学习仓库，`https://github.com/heart-breaker666/mit6.s081.git`。
