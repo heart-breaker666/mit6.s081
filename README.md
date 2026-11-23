@@ -16,7 +16,7 @@ MIT 6.S081 Operating System Engineering（2020）学习仓库，使用 xv6 的 R
 - [x] 完成 Lab syscall：System calls（全部功能测试通过）。
 - [x] 完成 Lab pgtbl：Page tables（全部功能测试通过）。
 - [x] 完成 Lab traps：Traps（回溯和用户定时通知已实现）。
-- [ ] 完成 Lab lazy：Lazy allocation（当前实验）。
+- [x] 完成 Lab lazy：Lazy allocation（惰性分配已实现）。
 - [ ] 完成后续实验并记录笔记。
 
 `util` 分支保存 `sleep`、`pingpong`、`primes`、`find` 和 `xargs` 的实验实现。
@@ -24,7 +24,7 @@ MIT 6.S081 Operating System Engineering（2020）学习仓库，使用 xv6 的 R
 `pgtbl` 分支保存页表打印、每进程内核页表和用户内存映射同步的实现，
 `copyin`、`copyinstr` 已接入利用硬件地址转换的新版本。
 `traps` 分支保存内核回溯，以及 `sigalarm`、`sigreturn` 用户定时通知的实现，完成提交为 `ec988ae`。
-当前 `lazy` 分支使用官方起始代码，尚未实现惰性内存分配。
+`lazy` 分支保存惰性内存分配实现，支持缺页分配、稀疏地址空间、进程复制和系统调用缓冲区访问。
 
 ## 项目结构
 
@@ -192,9 +192,8 @@ python3 ./grade-lab-lazy "lazy:"
 尚未提供 `answers-pgtbl.txt` 和记录实际用时的 `time.txt`，因此不记录完整评分通过。
 `traps` 于 2026-11-19 完成功能验证：`backtrace test`、`alarmtest` 的
 `test0`、`test1`、`test2` 均通过，完整 `usertests` 输出 `ALL TESTS PASSED`。
-`lazy` 起始代码已核对 76 个官方文件，均与 `upstream/lazy`（`b34ddc9`）一致；
-另保留 `_entry` 全局符号导出修正和本地开发工具。干净的内核和文件系统构建通过，
-QEMU 可进入 Shell 并运行 `echo`，编译数据库已刷新为 `LAB_LAZY`。
+`lazy` 于 2026-11-23 完成功能验证：`lazytests` 和完整 `usertests` 均通过，
+`make grade` 得分 **118/119**；仅缺少记录实际用时的 `time.txt`，未获得用时记录的 1 分。
 运行评分前请退出此前启动的 QEMU，避免磁盘镜像或调试端口被占用。
 
 ## 分支与远程仓库
@@ -207,7 +206,7 @@ QEMU 可进入 Shell 并运行 `echo`，编译数据库已刷新为 `LAB_LAZY`�
 - `traps`：第四个实验的完成分支，保存回溯和用户定时通知实现；起始代码从 `main` 应用官方 `upstream/util` 到
   `upstream/traps`（`2455162`）的差异建立，保留本地开发工具配置、协作约定和
   `_entry` 全局符号导出修正。
-- `lazy`：第五个实验的工作分支，从 `main` 应用官方 `upstream/util` 到
+- `lazy`：第五个实验的完成分支，保存惰性内存分配实现；起始代码从 `main` 应用官方 `upstream/util` 到
   `upstream/lazy`（`b34ddc9`）的差异建立，保留开发工具、协作约定、学习路线技能和
   `_entry` 全局符号导出修正。
 - `origin`：自己的学习仓库，`https://github.com/heart-breaker666/mit6.s081.git`。

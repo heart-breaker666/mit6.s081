@@ -1,3 +1,4 @@
+#include "spinlock.h"
 // Saved registers for kernel context switches.
 struct context {
   uint64 ra;
@@ -17,6 +18,7 @@ struct context {
   uint64 s10;
   uint64 s11;
 };
+
 
 // Per-CPU state.
 struct cpu {
