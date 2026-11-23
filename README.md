@@ -16,7 +16,8 @@ MIT 6.S081 Operating System Engineering（2020）学习仓库，使用 xv6 的 R
 - [x] 完成 Lab syscall：System calls（全部功能测试通过）。
 - [x] 完成 Lab pgtbl：Page tables（全部功能测试通过）。
 - [x] 完成 Lab traps：Traps（回溯和用户定时通知已实现）。
-- [ ] 完成 Lab lazy：Lazy allocation（当前实验）。
+- [x] 完成 Lab lazy：Lazy allocation（惰性分配已实现）。
+- [ ] 完成 Lab cow：Copy-on-write fork（当前实验）。
 - [ ] 完成后续实验并记录笔记。
 
 `util` 分支保存 `sleep`、`pingpong`、`primes`、`find` 和 `xargs` 的实验实现。
@@ -24,7 +25,8 @@ MIT 6.S081 Operating System Engineering（2020）学习仓库，使用 xv6 的 R
 `pgtbl` 分支保存页表打印、每进程内核页表和用户内存映射同步的实现，
 `copyin`、`copyinstr` 已接入利用硬件地址转换的新版本。
 `traps` 分支保存内核回溯，以及 `sigalarm`、`sigreturn` 用户定时通知的实现，完成提交为 `ec988ae`。
-当前 `lazy` 分支使用官方起始代码，尚未实现惰性内存分配。
+`lazy` 分支保存惰性内存分配实现，完成提交为 `47ed268`。
+当前 `codex/cow` 分支使用官方 cow 起始代码，尚未实现写时复制。
 
 ## 项目结构
 
@@ -33,7 +35,7 @@ MIT 6.S081 Operating System Engineering（2020）学习仓库，使用 xv6 的 R
 ├── kernel/                         # xv6 内核
 ├── user/                           # xv6 用户程序
 ├── mkfs/                           # 文件系统镜像生成工具
-├── conf/lab.mk                     # 当前实验：LAB=lazy
+├── conf/lab.mk                     # 当前实验：LAB=cow
 ├── .vscode/                        # VS Code 配置、扩展建议和任务
 ├── .tools/bin/python               # Python 3 兼容入口
 ├── scripts/generate_compile_commands.py
@@ -68,7 +70,7 @@ MIT 6.S081 Operating System Engineering（2020）学习仓库，使用 xv6 的 R
 首次克隆后，在仓库根目录执行：
 
 ```bash
-git switch lazy
+git switch codex/cow
 source env.sh
 python3 scripts/generate_compile_commands.py
 make qemu
@@ -181,7 +183,7 @@ make grade
 只测试某项功能：
 
 ```bash
-python3 ./grade-lab-lazy "lazy:"
+python3 ./grade-lab-cow simple
 ```
 
 `util` 分支于 2026-11-02 通过全部测试，得分 **100/100**，用时 4 小时。
@@ -192,9 +194,11 @@ python3 ./grade-lab-lazy "lazy:"
 尚未提供 `answers-pgtbl.txt` 和记录实际用时的 `time.txt`，因此不记录完整评分通过。
 `traps` 于 2026-11-19 完成功能验证：`backtrace test`、`alarmtest` 的
 `test0`、`test1`、`test2` 均通过，完整 `usertests` 输出 `ALL TESTS PASSED`。
-`lazy` 起始代码已核对 76 个官方文件，均与 `upstream/lazy`（`b34ddc9`）一致；
-另保留 `_entry` 全局符号导出修正和本地开发工具。干净的内核和文件系统构建通过，
-QEMU 可进入 Shell 并运行 `echo`，编译数据库已刷新为 `LAB_LAZY`。
+`lazy` 于 2026-11-23 完成功能验证：`lazytests` 和完整 `usertests` 均通过，
+`make grade` 得分 **118/119**；仅缺少记录实际用时的 `time.txt`，未获得用时记录的 1 分。
+`cow` 起始代码已核对 72 个官方实验文件，与 `upstream/cow`（`f7e8bfc`）一致，
+另保留 `_entry` 全局符号导出修正。干净的内核和文件系统构建通过，QEMU 可进入
+Shell 并运行 `echo`，50 条编译命令已刷新为 `LAB_COW`。
 运行评分前请退出此前启动的 QEMU，避免磁盘镜像或调试端口被占用。
 
 ## 分支与远程仓库
@@ -207,9 +211,12 @@ QEMU 可进入 Shell 并运行 `echo`，编译数据库已刷新为 `LAB_LAZY`�
 - `traps`：第四个实验的完成分支，保存回溯和用户定时通知实现；起始代码从 `main` 应用官方 `upstream/util` 到
   `upstream/traps`（`2455162`）的差异建立，保留本地开发工具配置、协作约定和
   `_entry` 全局符号导出修正。
-- `lazy`：第五个实验的工作分支，从 `main` 应用官方 `upstream/util` 到
+- `lazy`：第五个实验的完成分支，保存惰性内存分配实现；起始代码从 `main` 应用官方 `upstream/util` 到
   `upstream/lazy`（`b34ddc9`）的差异建立，保留开发工具、协作约定、学习路线技能和
   `_entry` 全局符号导出修正。
+- `codex/cow`：第六个实验的工作分支，以不含实验解答的 `6af1382` 为基底，应用官方
+  `upstream/lazy` 到 `upstream/cow`（`f7e8bfc`）的差异，保留本地开发工具、协作约定、
+  学习路线技能和 `_entry` 全局符号导出修正。
 - `origin`：自己的学习仓库，`https://github.com/heart-breaker666/mit6.s081.git`。
 - `upstream`：MIT 官方课程仓库，`git://g.csail.mit.edu/xv6-labs-2020`。
 
@@ -244,5 +251,6 @@ MIT 官方下载在准备环境时无法连接，因此从公开镜像
 - [Lab pgtbl](https://pdos.csail.mit.edu/6.S081/2020/labs/pgtbl.html)
 - [Lab traps](https://pdos.csail.mit.edu/6.S081/2020/labs/traps.html)
 - [Lab lazy](https://pdos.csail.mit.edu/6.S081/2020/labs/lazy.html)
+- [Lab cow](https://pdos.csail.mit.edu/6.S081/2020/labs/cow.html)
 - [2020 英文教材 rev1](https://pdos.csail.mit.edu/6.S081/2020/xv6/book-riscv-rev1.pdf)
 - [中文教材校对版](https://github.com/zhenyu-zang/xv6-riscv-book-Chinese)
