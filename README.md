@@ -17,7 +17,7 @@ MIT 6.S081 Operating System Engineering（2020）学习仓库，使用 xv6 的 R
 - [x] 完成 Lab pgtbl：Page tables（全部功能测试通过）。
 - [x] 完成 Lab traps：Traps（回溯和用户定时通知已实现）。
 - [x] 完成 Lab lazy：Lazy allocation（惰性分配已实现）。
-- [ ] 完成 Lab cow：Copy-on-write fork（当前实验）。
+- [x] 完成 Lab cow：Copy-on-write fork（用户确认完成）。
 - [ ] 完成后续实验并记录笔记。
 
 `util` 分支保存 `sleep`、`pingpong`、`primes`、`find` 和 `xargs` 的实验实现。
@@ -26,7 +26,7 @@ MIT 6.S081 Operating System Engineering（2020）学习仓库，使用 xv6 的 R
 `copyin`、`copyinstr` 已接入利用硬件地址转换的新版本。
 `traps` 分支保存内核回溯，以及 `sigalarm`、`sigreturn` 用户定时通知的实现，完成提交为 `ec988ae`。
 `lazy` 分支保存惰性内存分配实现，完成提交为 `47ed268`。
-当前 `codex/cow` 分支使用官方 cow 起始代码，尚未实现写时复制。
+`codex/cow` 分支保存写时复制实验实现，用户已确认完成。
 
 ## 项目结构
 
@@ -196,9 +196,7 @@ python3 ./grade-lab-cow simple
 `test0`、`test1`、`test2` 均通过，完整 `usertests` 输出 `ALL TESTS PASSED`。
 `lazy` 于 2026-11-23 完成功能验证：`lazytests` 和完整 `usertests` 均通过，
 `make grade` 得分 **118/119**；仅缺少记录实际用时的 `time.txt`，未获得用时记录的 1 分。
-`cow` 起始代码已核对 72 个官方实验文件，与 `upstream/cow`（`f7e8bfc`）一致，
-另保留 `_entry` 全局符号导出修正。干净的内核和文件系统构建通过，QEMU 可进入
-Shell 并运行 `echo`，50 条编译命令已刷新为 `LAB_COW`。
+`cow` 于 2026-11-24 由用户确认完成，按用户要求直接提交，不重复运行检查或测试。
 运行评分前请退出此前启动的 QEMU，避免磁盘镜像或调试端口被占用。
 
 ## 分支与远程仓库
@@ -214,7 +212,7 @@ Shell 并运行 `echo`，50 条编译命令已刷新为 `LAB_COW`。
 - `lazy`：第五个实验的完成分支，保存惰性内存分配实现；起始代码从 `main` 应用官方 `upstream/util` 到
   `upstream/lazy`（`b34ddc9`）的差异建立，保留开发工具、协作约定、学习路线技能和
   `_entry` 全局符号导出修正。
-- `codex/cow`：第六个实验的工作分支，以不含实验解答的 `6af1382` 为基底，应用官方
+- `codex/cow`：第六个实验的完成分支，以不含实验解答的 `6af1382` 为基底，应用官方
   `upstream/lazy` 到 `upstream/cow`（`f7e8bfc`）的差异，保留本地开发工具、协作约定、
   学习路线技能和 `_entry` 全局符号导出修正。
 - `origin`：自己的学习仓库，`https://github.com/heart-breaker666/mit6.s081.git`。

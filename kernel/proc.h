@@ -1,4 +1,6 @@
+#pragma once
 // Saved registers for kernel context switches.
+#include "spinlock.h"
 struct context {
   uint64 ra;
   uint64 sp;
