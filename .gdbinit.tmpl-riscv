@@ -2,5 +2,6 @@ set confirm off
 set architecture riscv:rv64
 file kernel/kernel
 set disassemble-next-line auto
+set riscv use-compressed-breakpoints yes
 source scripts/xv6-gdb.py
 target remote 127.0.0.1:1234
