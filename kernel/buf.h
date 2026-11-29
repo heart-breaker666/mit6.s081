@@ -5,8 +5,8 @@ struct buf {
   uint blockno;
   struct sleeplock lock;
   uint refcnt;
-  struct buf *prev; // LRU cache list
-  struct buf *next;
+  uint lastuse;     // ticks when the last reference was released
+  struct buf *next; // hash bucket list (or unused list before first use)
   uchar data[BSIZE];
 };
 
