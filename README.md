@@ -19,7 +19,8 @@ MIT 6.S081 Operating System Engineering（2020）学习仓库，使用 xv6 的 R
 - [x] 完成 Lab lazy：Lazy allocation（惰性分配已实现）。
 - [x] 完成 Lab cow：Copy-on-write fork（用户确认完成）。
 - [x] 完成 Lab thread：Multithreading（用户确认完成）。
-- [ ] 完成 Lab lock：Parallelism/locking（当前实验）。
+- [x] 完成 Lab lock：Parallelism/locking（用户确认完成）。
+- [ ] 完成 Lab fs：File system（当前实验）。
 - [ ] 完成后续实验并记录笔记。
 
 `util` 分支保存 `sleep`、`pingpong`、`primes`、`find` 和 `xargs` 的实验实现。
@@ -30,7 +31,8 @@ MIT 6.S081 Operating System Engineering（2020）学习仓库，使用 xv6 的 R
 `lazy` 分支保存惰性内存分配实现，完成提交为 `47ed268`。
 `codex/cow` 分支保存写时复制实验实现，完成提交为 `3714269`。
 `codex/thread` 分支保存用户级线程切换、哈希表分桶锁和线程屏障的实现，完成提交为 `d5d3b27`。
-当前 `codex/lock` 分支使用官方 lock 起始代码，尚未实现锁优化实验。
+`codex/lock` 分支保存每 CPU 空闲页链表、批量偷取和哈希分桶块缓存的实现，完成提交为 `7071226`。
+当前 `codex/fs` 分支使用官方 fs 起始代码，尚未实现大文件和符号链接实验。
 
 ## 项目结构
 
@@ -39,7 +41,7 @@ MIT 6.S081 Operating System Engineering（2020）学习仓库，使用 xv6 的 R
 ├── kernel/                         # xv6 内核
 ├── user/                           # xv6 用户程序
 ├── mkfs/                           # 文件系统镜像生成工具
-├── conf/lab.mk                     # 当前实验：LAB=lock
+├── conf/lab.mk                     # 当前实验：LAB=fs
 ├── .vscode/                        # VS Code 配置、扩展建议和任务
 ├── .tools/bin/python               # Python 3 兼容入口
 ├── scripts/generate_compile_commands.py
@@ -74,7 +76,7 @@ MIT 6.S081 Operating System Engineering（2020）学习仓库，使用 xv6 的 R
 首次克隆后，在仓库根目录执行：
 
 ```bash
-git switch codex/lock
+git switch codex/fs
 source env.sh
 python3 scripts/generate_compile_commands.py
 make qemu
@@ -187,7 +189,7 @@ make grade
 只测试某项功能：
 
 ```bash
-python3 ./grade-lab-lock kalloctest
+python3 ./grade-lab-fs bigfile
 ```
 
 `util` 分支于 2026-11-02 通过全部测试，得分 **100/100**，用时 4 小时。
@@ -204,6 +206,10 @@ python3 ./grade-lab-lock kalloctest
 `thread` 于 2026-11-25 由用户确认完成，完成提交为 `d5d3b27`；按要求直接提交，未重新运行功能测试或评分。
 起始代码来自官方 `upstream/thread`（`023d4a1`），保留本地开发工具和 GDB 配置。
 `lock` 起始代码来自官方 `upstream/lock`（`a4eaf20`），保留本地开发工具和 GDB 配置。
+`lock` 于 2026-11-28 由用户确认完成，完成提交为 `7071226`。已通过 `make qemu` 启动默认 3 核 xv6，
+在 Shell 中运行 `bcachetest`，结果为 `tot=5`、`test0: OK`、`test1 OK`。
+本次按用户要求直接保存并切换下一实验，未重新运行测试或评分，不记录完整评分通过。
+`fs` 起始代码来自官方 `upstream/fs`（`74a81c6`），保留本地开发工具和 GDB 配置。
 运行评分前请退出此前启动的 QEMU，避免磁盘镜像或调试端口被占用。
 
 ## 分支与远程仓库
@@ -226,9 +232,12 @@ python3 ./grade-lab-lock kalloctest
   起始代码从不含实验解答的 `552d0fa` 建立，应用官方
   `upstream/cow` 到 `upstream/thread`（`023d4a1`）的差异，保留开发工具、协作约定、
   学习路线技能和 `_entry` 全局符号导出修正；完成提交为 `d5d3b27`。
-- `codex/lock`：第八个实验的工作分支，从不含实验解答的 thread 起始提交 `1804964` 建立，应用官方
+- `codex/lock`：第八个实验的完成分支，保存每 CPU 内存分配和哈希分桶块缓存的实现，完成提交为 `7071226`。
+  起始代码从不含实验解答的 thread 起始提交 `1804964` 建立，应用官方
   `upstream/thread` 到 `upstream/lock`（`a4eaf20`）的差异，保留开发工具、协作约定、
   学习路线技能和 `_entry` 全局符号导出修正。
+- `codex/fs`：第九个实验的工作分支，从不含实验解答的 lock 起始提交 `718b6a5` 建立，应用官方
+  `upstream/lock` 到 `upstream/fs`（`74a81c6`）的差异，保留开发工具、协作约定、学习路线技能和 GDB 配置。
 - `origin`：自己的学习仓库，`https://github.com/heart-breaker666/mit6.s081.git`。
 - `upstream`：MIT 官方课程仓库，`git://g.csail.mit.edu/xv6-labs-2020`。
 
@@ -266,5 +275,6 @@ MIT 官方下载在准备环境时无法连接，因此从公开镜像
 - [Lab cow](https://pdos.csail.mit.edu/6.S081/2020/labs/cow.html)
 - [Lab thread](https://pdos.csail.mit.edu/6.S081/2020/labs/thread.html)
 - [Lab lock](https://pdos.csail.mit.edu/6.S081/2020/labs/lock.html)
+- [Lab fs](https://pdos.csail.mit.edu/6.S081/2020/labs/fs.html)
 - [2020 英文教材 rev1](https://pdos.csail.mit.edu/6.S081/2020/xv6/book-riscv-rev1.pdf)
 - [中文教材校对版](https://github.com/zhenyu-zang/xv6-riscv-book-Chinese)
