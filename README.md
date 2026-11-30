@@ -20,7 +20,8 @@ MIT 6.S081 Operating System Engineering（2020）学习仓库，使用 xv6 的 R
 - [x] 完成 Lab cow：Copy-on-write fork（用户确认完成）。
 - [x] 完成 Lab thread：Multithreading（用户确认完成）。
 - [x] 完成 Lab lock：Parallelism/locking（用户确认完成）。
-- [ ] 完成 Lab fs：File system（当前实验）。
+- [x] 实现 Lab fs：File system（符号链接测试通过；完整评分仍有超时）。
+- [ ] 完成 Lab mmap：Memory-mapped files。
 - [ ] 完成后续实验并记录笔记。
 
 `util` 分支保存 `sleep`、`pingpong`、`primes`、`find` 和 `xargs` 的实验实现。
@@ -32,7 +33,9 @@ MIT 6.S081 Operating System Engineering（2020）学习仓库，使用 xv6 的 R
 `codex/cow` 分支保存写时复制实验实现，完成提交为 `3714269`。
 `codex/thread` 分支保存用户级线程切换、哈希表分桶锁和线程屏障的实现，完成提交为 `d5d3b27`。
 `codex/lock` 分支保存每 CPU 空闲页链表、批量偷取和哈希分桶块缓存的实现，完成提交为 `7071226`。
-当前 `codex/fs` 分支使用官方 fs 起始代码，尚未实现大文件和符号链接实验。
+当前 `codex/fs` 分支已实现二级间接块、大文件截断和符号链接。
+已通过 `symlinktest`、符号链接边界测试以及 6 项打开文件、截断和目录相关的 `usertests`。
+`bigfile` 和完整 `usertests` 此前均因评分超时而未完成，尚未确认全量通过。
 
 ## 项目结构
 
