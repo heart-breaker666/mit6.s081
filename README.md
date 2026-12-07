@@ -22,7 +22,7 @@ MIT 6.S081 Operating System Engineering（2020）学习仓库，使用 xv6 的 R
 - [x] 完成 Lab lock：Parallelism/locking（用户确认完成）。
 - [x] 实现 Lab fs：File system（符号链接测试通过；完整评分仍有超时）。
 - [x] 完成 Lab mmap：Memory-mapped files（用户确认完成）。
-- [ ] 完成 Lab net：Networking（当前实验）。
+- [x] 完成 Lab net：Networking（用户确认完成）。
 
 `util` 分支保存 `sleep`、`pingpong`、`primes`、`find` 和 `xargs` 的实验实现。
 `syscall` 分支保存 `trace` 和 `sysinfo` 系统调用的实验实现。
@@ -40,9 +40,9 @@ MIT 6.S081 Operating System Engineering（2020）学习仓库，使用 xv6 的 R
 用户于 2026-12-01 确认完成，完成提交为 `2ce36b9`。本次按用户要求直接提交，未重新运行功能测试或评分。
 起始代码来自 2020 年官方 `upstream/mmap`（`82bc3d5`）。
 实验说明：<https://pdos.csail.mit.edu/6.S081/2020/labs/mmap.html>。
-当前 `codex/net` 分支使用 2020 年官方 net 起始代码（`upstream/net`：`8c336ca`），
-尚未实现 `e1000_transmit()` 和 `e1000_recv()`。已保留本地编辑器、GDB 配置和学习技能，
-并刷新编辑器编译数据库；本次未编译、运行或评分。
+`codex/net` 分支保存 E1000 网卡发送、接收及数据包缓冲区管理的实现，
+用户于 2026-12-07 确认完成。本次直接提交现有实现，未重新运行功能测试或评分。
+起始代码来自 2020 年官方 `upstream/net`（`8c336ca`），保留本地编辑器、GDB 配置和学习技能。
 实验说明：<https://pdos.csail.mit.edu/6.S081/2020/labs/net.html>。
 
 ## 项目结构
@@ -223,7 +223,8 @@ python3 ./grade-lab-net nettest
 `fs` 起始代码来自官方 `upstream/fs`（`74a81c6`），保留本地开发工具和 GDB 配置。
 `mmap` 于 2026-12-01 由用户确认完成，完成提交为 `2ce36b9`；按要求直接提交并切换下一实验，
 未重新运行功能测试或评分，不记录完整评分通过。
-`net` 起始代码来自官方 `upstream/net`（`8c336ca`），本次只准备起始代码和开发配置，未运行测试或评分。
+`net` 于 2026-12-07 由用户确认完成；本次直接提交现有实现，未重新运行测试或评分，不记录完整评分通过。
+起始代码来自官方 `upstream/net`（`8c336ca`）。
 运行评分前请退出此前启动的 QEMU，避免磁盘镜像或调试端口被占用。
 
 ## 分支与远程仓库
@@ -254,7 +255,8 @@ python3 ./grade-lab-net nettest
   `upstream/lock` 到 `upstream/fs`（`74a81c6`）的差异，保留开发工具、协作约定、学习路线技能和 GDB 配置。
 - `codex/mmap`：第十个实验的完成分支，保存文件映射及解除映射的实现，完成提交为 `2ce36b9`。
   起始提交为 `04ab70a`，对应官方 `upstream/mmap`（`82bc3d5`），保留本地开发工具和 GDB 配置。
-- `codex/net`：第十一个实验的工作分支，从不含实验解答的 mmap 起始提交 `04ab70a` 建立，
+- `codex/net`：第十一个实验的完成分支，保存 E1000 网卡发送和接收驱动的实现。
+  从不含实验解答的 mmap 起始提交 `04ab70a` 建立，
   应用官方 `upstream/mmap` 到 `upstream/net`（`8c336ca`）的差异，保留本地开发工具和 GDB 配置。
 - `origin`：自己的学习仓库，`https://github.com/heart-breaker666/mit6.s081.git`。
 - `upstream`：MIT 官方课程仓库，`git://g.csail.mit.edu/xv6-labs-2020`。
