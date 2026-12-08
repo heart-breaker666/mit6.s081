@@ -19,4 +19,4 @@
 
 [printf.c](kernel/printf.c) · [trap.c](kernel/trap.c) · [sysproc.c](kernel/sysproc.c) · [proc.h](kernel/proc.h)
 
-资料：[2020 官方题目](https://pdos.csail.mit.edu/6.S081/2020/labs/traps.html) · [Miigon 参考笔记](https://blog.miigon.net/posts/s081-lab4-traps/) · [实验总览](https://github.com/heart-breaker666/mit6.s081/blob/main/README.md)
+资料：[2020 官方题目](https://pdos.csail.mit.edu/6.S081/2020/labs/traps.html) · [实验总览](https://github.com/heart-breaker666/mit6.s081/blob/main/README.md)
