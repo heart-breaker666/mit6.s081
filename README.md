@@ -20,4 +20,4 @@
 
 [sysproc.c](kernel/sysproc.c) · [trap.c](kernel/trap.c) · [vm.c](kernel/vm.c)
 
-资料：[2020 官方题目](https://pdos.csail.mit.edu/6.S081/2020/labs/lazy.html) · [Miigon 参考笔记](https://blog.miigon.net/posts/s081-lab5-lazy-page-allocation/) · [实验总览](https://github.com/heart-breaker666/mit6.s081/blob/main/README.md)
+资料：[2020 官方题目](https://pdos.csail.mit.edu/6.S081/2020/labs/lazy.html) · [实验总览](https://github.com/heart-breaker666/mit6.s081/blob/main/README.md)
