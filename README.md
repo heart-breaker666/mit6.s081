@@ -31,6 +31,5 @@
 
 - [MIT 6.S081 2020 官方课程与实验](https://pdos.csail.mit.edu/6.S081/2020/schedule.html)
 - [xv6 教材：2020 rev1](https://pdos.csail.mit.edu/6.S081/2020/xv6/book-riscv-rev1.pdf)
-- [Miigon 的 MIT 6.S081 笔记](https://blog.miigon.net/categories/mit6-s081/)：学习实现时参考的思路，各实验 README 附对应文章。
 
 原始 xv6 代码的许可说明见 [LICENSE](LICENSE)。
