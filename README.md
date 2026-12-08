@@ -1,184 +1,23 @@
-# MIT 6.S081 · 2020
+# Lab 3 · Page tables
 
-MIT 6.S081 Operating System Engineering（2020）学习仓库，使用 xv6 的 RISC-V 版本。
+## 实验介绍
 
-仓库地址：<https://github.com/heart-breaker666/mit6.s081>。
-本地项目根目录为 `labs`；编译、评分、编辑器配置和 Git 操作都在这个目录中进行。
+围绕 RISC-V Sv39 三级页表，增加页表调试能力，并为每个进程建立独立的内核页表，让内核复制用户数据时可以使用硬件地址转换。
 
-## 当前进度
+## 实验要求
 
-- [x] 准备并校验 2020 版 `util` 实验起始代码。
-- [x] 验证内核和用户程序编译、QEMU 启动、Shell 的 `echo` 和 `ls`。
-- [x] 验证 GDB 连接 QEMU，并在内核 `main()` 停住。
-- [x] 配置 VS Code C/C++ 补全、头文件查找和编译数据库生成。
-- [x] 验证评分脚本能够启动。
-- [x] 完成 Lab util：Unix utilities（五个程序的功能测试全部通过）。
-- [x] 完成 Lab syscall：System calls（全部功能测试通过）。
-- [x] 完成 Lab pgtbl：Page tables（全部功能测试通过）。
-- [ ] 完成 Lab traps：Traps（下一实验）。
-- [ ] 完成后续实验并记录笔记。
+- 实现 `vmprint()`，按层级打印有效页表项。
+- 为每个进程维护独立内核页表，处理调度切换及资源回收。
+- 将用户地址映射同步到对应内核页表，接入 `copyin_new()` 和 `copyinstr_new()`。
 
-`util` 分支保存 `sleep`、`pingpong`、`primes`、`find` 和 `xargs` 的实验实现。
-`syscall` 分支保存 `trace` 和 `sysinfo` 系统调用的实验实现。
-`pgtbl` 分支保存页表打印、每进程内核页表和用户内存映射同步的实现，
-`copyin`、`copyinstr` 已接入利用硬件地址转换的新版本。
+## 实现思路
 
-## 项目结构
+- **页表打印**：递归遍历有效 PTE，区分页表节点和叶子映射，输出层级、索引及物理地址。
+- **独立内核页表**：复用公共内核映射，为进程单独分配内核栈；调度时切换 `satp` 并刷新 TLB，回收时区分页表自身与共享物理页。
+- **用户数据复制**：把用户页映射到进程的内核页表，清除副本的 `PTE_U`；在 `fork()`、`exec()` 和堆大小变化时同步映射，使复制函数可以直接访问用户虚拟地址。
 
-```text
-.
-├── kernel/                         # xv6 内核
-├── user/                           # xv6 用户程序
-├── mkfs/                           # 文件系统镜像生成工具
-├── conf/lab.mk                     # 当前实验：LAB=pgtbl
-├── .vscode/                        # VS Code 配置、扩展建议和任务
-├── .tools/bin/python               # Python 3 兼容入口
-├── scripts/generate_compile_commands.py
-├── env.sh                          # 可选的终端环境配置
-├── Makefile
-├── README                          # 上游 xv6 原始说明
-└── README.md                       # 本项目学习与使用说明
-```
+## 代码入口
 
-## 开发环境
+[vm.c](kernel/vm.c) · [proc.c](kernel/proc.c) · [exec.c](kernel/exec.c) · [vmcopyin.c](kernel/vmcopyin.c) · [virtio_disk.c](kernel/virtio_disk.c)
 
-以下工具已在本地验证：
-
-| 工具 | 版本 |
-| --- | --- |
-| 系统 | Ubuntu 20.04.6 LTS / x86_64 |
-| QEMU | 5.1.0 |
-| RISC-V GCC | 9.4.0，`riscv64-linux-gnu-gcc` |
-| RISC-V Binutils | 2.34 |
-| GDB | 9.2，`gdb-multiarch` |
-| GNU Make | 4.2.1 |
-| Python | 3.8.10 |
-| Perl | 5.30.0 |
-| Git | 2.25.1 |
-
-2020 年官方工具说明使用 QEMU 5.1、GDB 8.3 及 RISC-V GCC/Binutils。
-当前环境实际调用 `/usr/local/bin/qemu-system-riscv64` 5.1.0。
-可用 `command -v qemu-system-riscv64` 和 `qemu-system-riscv64 --version` 检查。
-
-## 开始实验
-
-首次克隆后，在仓库根目录执行：
-
-```bash
-git switch pgtbl
-source env.sh
-python3 scripts/generate_compile_commands.py
-make qemu
-```
-
-看到 `init: starting sh` 和 `$` 后即可使用 xv6 Shell。
-退出 QEMU：先按 **Ctrl+A**，松开后再按 **X**。
-
-`env.sh` 为当前终端提供指向 Python 3 的 `python` 命令，兼容 2020 年评分脚本。
-如果系统已经有正常的 `python` 命令，可以不加载该脚本。
-
-## VS Code 补全与跳转
-
-通过 Remote SSH 打开本仓库根目录，并在远程端安装 Microsoft C/C++ 扩展。
-`.vscode/settings.json` 已启用 IntelliSense，指定 RISC-V 编译器及 xv6 的头文件路径。
-首次打开后可运行 `Developer: Reload Window` 重载编辑器。
-
-新增源文件、修改 Makefile、切换实验分支或移动项目位置后，重新生成编译数据库：
-
-```bash
-python3 scripts/generate_compile_commands.py
-```
-
-也可以通过 VS Code 的 `Tasks: Run Task` 运行 `xv6: Refresh IntelliSense database`。
-该脚本读取 Makefile 的预演输出，不编译程序。生成的 `compile_commands.json`
-包含本机绝对路径，因此不提交到 Git。
-
-## 调试内核
-
-第一个终端，在仓库根目录执行：
-
-```bash
-make qemu-gdb
-```
-
-第二个终端进入同一个目录：
-
-```bash
-gdb-multiarch -nx -q -ex 'file kernel/kernel' -x .gdbinit
-```
-
-常用 GDB 命令：
-
-```gdb
-break main
-continue
-info registers
-backtrace
-```
-
-`.gdbinit` 由 Makefile 生成；调试端口可用 `make -s print-gdbport` 查询。
-受限运行环境需要允许 QEMU 和调试器创建并连接本地套接字。
-
-## 评分
-
-```bash
-source env.sh
-make grade
-```
-
-只测试某项功能：
-
-```bash
-python3 ./grade-lab-pgtbl "pte printout"
-```
-
-`util` 分支于 2026-11-02 通过全部测试，得分 **100/100**，用时 4 小时。
-`syscall` 分支通过全部功能测试，得分 **34/35**；缺少记录实际用时的
-`time.txt`，因此未获得用时记录的 1 分。
-`pgtbl` 于 2026-11-11 完成功能验证：`pte printout`、`count copyin` 通过，
-已有完整 `usertests` 日志显示 `ALL TESTS PASSED`。
-尚未提供 `answers-pgtbl.txt` 和记录实际用时的 `time.txt`，因此不记录完整评分通过。
-运行评分前请退出此前启动的 QEMU，避免磁盘镜像或调试端口被占用。
-
-## 分支与远程仓库
-
-- `main`：项目初始化与开发环境基线。
-- `util`：第一个实验的实现和评分记录。
-- `syscall`：第二个实验的实现和评分记录，完成提交为 `d23ab28`。
-- `pgtbl`：第三个实验的完成分支，保存页表实验实现；起始代码从 `main` 应用
-  官方 `upstream/util` 到 `upstream/pgtbl`（`773d70b`）的差异建立。
-- `origin`：自己的学习仓库，`https://github.com/heart-breaker666/mit6.s081.git`。
-- `upstream`：MIT 官方课程仓库，`git://g.csail.mit.edu/xv6-labs-2020`。
-
-本地额外保留 `mit-util-2020` 分支，用于核对 MIT 原始起始代码。
-实验基线使用 2020 版官方源码；本地已有 `upstream/pgtbl` 等远程跟踪分支。
-可通过 `git fetch upstream` 更新课程分支。
-全新克隆本仓库时，可以执行 `git remote add upstream git://g.csail.mit.edu/xv6-labs-2020`
-添加上游地址。
-
-终端中的 GitHub 克隆和推送需要本机已配置 SSH 或 HTTPS 身份认证。
-
-## 源码来源
-
-MIT 官方下载在准备环境时无法连接，因此从公开镜像
-[cccriscv/xv6-labs-2020](https://github.com/cccriscv/xv6-labs-2020) 读取源码，并与
-[silvermagic/xv6-labs-2020](https://github.com/silvermagic/xv6-labs-2020) 中的同一提交交叉核对。
-
-- 原始提交：`40db4f085bf3b28df45858ff8bbf084743b2c03c`。
-- 提交日期：2020-09-02；说明：`wfi to save CPU time on Athena`。
-- 原始源码树：`27e5dd42f930699127c6fd86e40db006383588dc`。
-- 准备时，80 个原始文件、目录树和提交对象均通过 Git 对象哈希校验。
-
-项目说明、编辑器设置和辅助脚本在该源码基线上增加。原始许可证保留于 `LICENSE`。
-
-## 课程资料
-
-- [6.S081 2020 课程主页](https://pdos.csail.mit.edu/6.S081/2020/)
-- [2020 课程安排](https://pdos.csail.mit.edu/6.S081/2020/schedule.html)
-- [官方环境要求](https://pdos.csail.mit.edu/6.S081/2020/tools.html)
-- [Lab util](https://pdos.csail.mit.edu/6.S081/2020/labs/util.html)
-- [Lab syscall](https://pdos.csail.mit.edu/6.S081/2020/labs/syscall.html)
-- [Lab pgtbl](https://pdos.csail.mit.edu/6.S081/2020/labs/pgtbl.html)
-- [Lab traps](https://pdos.csail.mit.edu/6.S081/2020/labs/traps.html)
-- [2020 英文教材 rev1](https://pdos.csail.mit.edu/6.S081/2020/xv6/book-riscv-rev1.pdf)
-- [中文教材校对版](https://github.com/zhenyu-zang/xv6-riscv-book-Chinese)
+资料：[2020 官方题目](https://pdos.csail.mit.edu/6.S081/2020/labs/pgtbl.html) · [Miigon 参考笔记](https://blog.miigon.net/posts/s081-lab3-page-tables/) · [实验总览](https://github.com/heart-breaker666/mit6.s081/blob/main/README.md)
