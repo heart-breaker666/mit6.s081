@@ -20,4 +20,4 @@
 
 [vm.c](kernel/vm.c) · [trap.c](kernel/trap.c) · [kalloc.c](kernel/kalloc.c) · [riscv.h](kernel/riscv.h)
 
-资料：[2020 官方题目](https://pdos.csail.mit.edu/6.S081/2020/labs/cow.html) · [Miigon 参考笔记](https://blog.miigon.net/posts/s081-lab6-copy-on-write-fork/) · [实验总览](https://github.com/heart-breaker666/mit6.s081/blob/main/README.md)
+资料：[2020 官方题目](https://pdos.csail.mit.edu/6.S081/2020/labs/cow.html) · [实验总览](https://github.com/heart-breaker666/mit6.s081/blob/main/README.md)
