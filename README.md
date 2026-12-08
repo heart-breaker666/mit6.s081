@@ -19,4 +19,4 @@
 
 [syscall.c](kernel/syscall.c) · [sysproc.c](kernel/sysproc.c) · [proc.c](kernel/proc.c) · [kalloc.c](kernel/kalloc.c) · [usys.pl](user/usys.pl)
 
-资料：[2020 官方题目](https://pdos.csail.mit.edu/6.S081/2020/labs/syscall.html) · [Miigon 参考笔记](https://blog.miigon.net/posts/s081-lab2-system-calls/) · [实验总览](https://github.com/heart-breaker666/mit6.s081/blob/main/README.md)
+资料：[2020 官方题目](https://pdos.csail.mit.edu/6.S081/2020/labs/syscall.html) · [实验总览](https://github.com/heart-breaker666/mit6.s081/blob/main/README.md)
