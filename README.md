@@ -1,168 +1,23 @@
-# MIT 6.S081 · 2020
+# Lab 1 · Unix utilities
 
-MIT 6.S081 Operating System Engineering（2020）学习仓库，使用 xv6 的 RISC-V 版本。
+## 实验介绍
 
-仓库地址：<https://github.com/heart-breaker666/mit6.s081>。
-本地项目根目录为 `labs`；编译、评分、编辑器配置和 Git 操作都在这个目录中进行。
+在 xv6 RISC-V 上实现五个 Unix 用户程序，通过实际使用系统调用，串起进程创建、管道通信、目录遍历和程序执行的流程。
 
-## 当前进度
+## 实验要求
 
-- [x] 准备并校验 2020 版 `util` 实验起始代码。
-- [x] 验证内核和用户程序编译、QEMU 启动、Shell 的 `echo` 和 `ls`。
-- [x] 验证 GDB 连接 QEMU，并在内核 `main()` 停住。
-- [x] 配置 VS Code C/C++ 补全、头文件查找和编译数据库生成。
-- [x] 验证评分脚本能够启动。
-- [x] 完成 Lab util：Unix utilities（五个程序的功能测试全部通过）。
-- [ ] 完成后续实验并记录笔记。
+实现 `sleep`、`pingpong`、`primes`、`find` 和 `xargs`，分别完成定时等待、父子进程通信、管道素数筛、按文件名查找，以及将标准输入转换为命令参数。
 
-`util` 分支保存 `sleep`、`pingpong`、`primes`、`find` 和 `xargs` 的实验实现。
+## 实现思路
 
-## 项目结构
+- **sleep**：解析等待的 tick 数，检查参数后调用内核提供的 `sleep()`。
+- **pingpong**：用 `fork()` 创建父子进程，通过两条单向管道交换字节，并输出各自的进程号。
+- **primes**：将 2～35 输入管道链，每个进程输出遇到的第一个素数，过滤它的倍数，再把剩余数字交给下一进程；关闭不用的管道端，并逐级等待子进程结束。
+- **find**：读取目录项并递归遍历子目录，跳过 `.`、`..`，对匹配文件名的路径进行输出。
+- **xargs**：用字符缓冲区和指针数组整理输入参数，追加到原命令参数后，通过 `fork()`、`exec()` 启动命令，最后用 `wait()` 回收子进程。
 
-```text
-.
-├── kernel/                         # xv6 内核
-├── user/                           # xv6 用户程序
-├── mkfs/                           # 文件系统镜像生成工具
-├── conf/lab.mk                     # 当前实验：LAB=util
-├── .vscode/                        # VS Code 配置、扩展建议和任务
-├── .tools/bin/python               # Python 3 兼容入口
-├── scripts/generate_compile_commands.py
-├── env.sh                          # 可选的终端环境配置
-├── Makefile
-├── README                          # 上游 xv6 原始说明
-└── README.md                       # 本项目学习与使用说明
-```
+## 代码入口
 
-## 开发环境
+[sleep.c](user/sleep.c) · [pingpong.c](user/pingpong.c) · [primes.c](user/primes.c) · [find.c](user/find.c) · [xargs.c](user/xargs.c)
 
-以下工具已在本地验证：
-
-| 工具 | 版本 |
-| --- | --- |
-| 系统 | Ubuntu 20.04.6 LTS / x86_64 |
-| QEMU | 5.1.0 |
-| RISC-V GCC | 9.4.0，`riscv64-linux-gnu-gcc` |
-| RISC-V Binutils | 2.34 |
-| GDB | 9.2，`gdb-multiarch` |
-| GNU Make | 4.2.1 |
-| Python | 3.8.10 |
-| Perl | 5.30.0 |
-| Git | 2.25.1 |
-
-2020 年官方工具说明使用 QEMU 5.1、GDB 8.3 及 RISC-V GCC/Binutils。
-当前环境实际调用 `/usr/local/bin/qemu-system-riscv64` 5.1.0。
-可用 `command -v qemu-system-riscv64` 和 `qemu-system-riscv64 --version` 检查。
-
-## 开始实验
-
-首次克隆后，在仓库根目录执行：
-
-```bash
-git switch util
-source env.sh
-python3 scripts/generate_compile_commands.py
-make qemu
-```
-
-看到 `init: starting sh` 和 `$` 后即可使用 xv6 Shell。
-退出 QEMU：先按 **Ctrl+A**，松开后再按 **X**。
-
-`env.sh` 为当前终端提供指向 Python 3 的 `python` 命令，兼容 2020 年评分脚本。
-如果系统已经有正常的 `python` 命令，可以不加载该脚本。
-
-## VS Code 补全与跳转
-
-通过 Remote SSH 打开本仓库根目录，并在远程端安装 Microsoft C/C++ 扩展。
-`.vscode/settings.json` 已启用 IntelliSense，指定 RISC-V 编译器及 xv6 的头文件路径。
-首次打开后可运行 `Developer: Reload Window` 重载编辑器。
-
-新增源文件、修改 Makefile、切换实验分支或移动项目位置后，重新生成编译数据库：
-
-```bash
-python3 scripts/generate_compile_commands.py
-```
-
-也可以通过 VS Code 的 `Tasks: Run Task` 运行 `xv6: Refresh IntelliSense database`。
-该脚本读取 Makefile 的预演输出，不编译程序。生成的 `compile_commands.json`
-包含本机绝对路径，因此不提交到 Git。
-
-## 调试内核
-
-第一个终端，在仓库根目录执行：
-
-```bash
-make qemu-gdb
-```
-
-第二个终端进入同一个目录：
-
-```bash
-gdb-multiarch -nx -q -ex 'file kernel/kernel' -x .gdbinit
-```
-
-常用 GDB 命令：
-
-```gdb
-break main
-continue
-info registers
-backtrace
-```
-
-`.gdbinit` 由 Makefile 生成；调试端口可用 `make -s print-gdbport` 查询。
-受限运行环境需要允许 QEMU 和调试器创建并连接本地套接字。
-
-## 评分
-
-```bash
-source env.sh
-make grade
-```
-
-只测试某项功能：
-
-```bash
-python3 ./grade-lab-util sleep
-```
-
-2026-11-02 评分：全部测试通过，得分 **100/100**。
-`time.txt` 记录本次实验实际用时为 4 小时。
-运行评分前请退出此前启动的 QEMU，避免磁盘镜像或调试端口被占用。
-
-## 分支与远程仓库
-
-- `main`：项目初始化与开发环境基线。
-- `util`：第一个实验的实现和评分记录。
-- `origin`：自己的学习仓库，`https://github.com/heart-breaker666/mit6.s081.git`。
-- `upstream`：MIT 官方课程仓库，`git://g.csail.mit.edu/xv6-labs-2020`。
-
-本地额外保留 `mit-util-2020` 分支，用于核对 MIT 原始起始代码。
-本仓库导入的是 2020 版 `util` 源码快照，未复制完整的 MIT 上游历史或其他实验分支。
-网络可连接官方 Git 服务后，可通过 `git fetch upstream` 获取课程分支。
-全新克隆本仓库时，可以执行 `git remote add upstream git://g.csail.mit.edu/xv6-labs-2020`
-添加上游地址。
-
-终端中的 GitHub 克隆和推送需要本机已配置 SSH 或 HTTPS 身份认证。
-
-## 源码来源
-
-MIT 官方下载在准备环境时无法连接，因此从公开镜像
-[cccriscv/xv6-labs-2020](https://github.com/cccriscv/xv6-labs-2020) 读取源码，并与
-[silvermagic/xv6-labs-2020](https://github.com/silvermagic/xv6-labs-2020) 中的同一提交交叉核对。
-
-- 原始提交：`40db4f085bf3b28df45858ff8bbf084743b2c03c`。
-- 提交日期：2020-09-02；说明：`wfi to save CPU time on Athena`。
-- 原始源码树：`27e5dd42f930699127c6fd86e40db006383588dc`。
-- 准备时，80 个原始文件、目录树和提交对象均通过 Git 对象哈希校验。
-
-项目说明、编辑器设置和辅助脚本在该源码基线上增加。原始许可证保留于 `LICENSE`。
-
-## 课程资料
-
-- [6.S081 2020 课程主页](https://pdos.csail.mit.edu/6.S081/2020/)
-- [2020 课程安排](https://pdos.csail.mit.edu/6.S081/2020/schedule.html)
-- [官方环境要求](https://pdos.csail.mit.edu/6.S081/2020/tools.html)
-- [Lab util](https://pdos.csail.mit.edu/6.S081/2020/labs/util.html)
-- [2020 英文教材 rev1](https://pdos.csail.mit.edu/6.S081/2020/xv6/book-riscv-rev1.pdf)
-- [中文教材校对版](https://github.com/zhenyu-zang/xv6-riscv-book-Chinese)
+资料：[2020 官方题目](https://pdos.csail.mit.edu/6.S081/2020/labs/util.html) · [Miigon 参考笔记](https://blog.miigon.net/posts/s081-lab1-unix-utilities/) · [实验总览](https://github.com/heart-breaker666/mit6.s081/blob/main/README.md)
