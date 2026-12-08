@@ -19,4 +19,4 @@
 
 [fs.c](kernel/fs.c) · [fs.h](kernel/fs.h) · [sysfile.c](kernel/sysfile.c) · [fcntl.h](kernel/fcntl.h)
 
-资料：[2020 官方题目](https://pdos.csail.mit.edu/6.S081/2020/labs/fs.html) · [Miigon 参考笔记](https://blog.miigon.net/posts/s081-lab9-file-system/) · [实验总览](https://github.com/heart-breaker666/mit6.s081/blob/main/README.md)
+资料：[2020 官方题目](https://pdos.csail.mit.edu/6.S081/2020/labs/fs.html) · [实验总览](https://github.com/heart-breaker666/mit6.s081/blob/main/README.md)
