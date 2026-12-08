@@ -19,4 +19,4 @@
 
 [e1000.c](kernel/e1000.c) · [e1000_dev.h](kernel/e1000_dev.h) · [net.c](kernel/net.c) · [net.h](kernel/net.h)
 
-资料：[2020 官方题目](https://pdos.csail.mit.edu/6.S081/2020/labs/net.html) · [Miigon 参考笔记](https://blog.miigon.net/posts/s081-lab11-network/) · [实验总览](https://github.com/heart-breaker666/mit6.s081/blob/main/README.md)
+资料：[2020 官方题目](https://pdos.csail.mit.edu/6.S081/2020/labs/net.html) · [实验总览](https://github.com/heart-breaker666/mit6.s081/blob/main/README.md)
