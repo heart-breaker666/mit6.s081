@@ -19,4 +19,4 @@
 
 [kalloc.c](kernel/kalloc.c) · [bio.c](kernel/bio.c) · [buf.h](kernel/buf.h)
 
-资料：[2020 官方题目](https://pdos.csail.mit.edu/6.S081/2020/labs/lock.html) · [Miigon 参考笔记](https://blog.miigon.net/posts/s081-lab8-locks/) · [实验总览](https://github.com/heart-breaker666/mit6.s081/blob/main/README.md)
+资料：[2020 官方题目](https://pdos.csail.mit.edu/6.S081/2020/labs/lock.html) · [实验总览](https://github.com/heart-breaker666/mit6.s081/blob/main/README.md)
